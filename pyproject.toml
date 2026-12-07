@@ -1,0 +1,32 @@
+[project]
+name = "wenshu1207"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "'rz371'", email = "z11592764@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "aiofiles>=25.1.0",
+    "asyncmy>=0.2.18",
+    "cryptography>=51.0.1",
+    "elasticsearch[async]>=8,<9",
+    "fastapi[standard]>=0.165.2",
+    "jieba>=0.42.1",
+    "langchain>=1.5.2",
+    "langchain-openai>=1.8.7",
+    "langgraph>=1.2.25",
+    "loguru>=0.8.0",
+    "omegaconf>=2.4.0",
+    "pyyaml>=6.0.4",
+    "qdrant-client>=1.20.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+]
+
+[project.scripts]
+wenshu1207 = "wenshu1207:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
