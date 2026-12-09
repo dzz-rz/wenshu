@@ -62,8 +62,14 @@ class LLM(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-# class Embedding(LLM):
-#     pass
+class Embedding_LLM(LLM):
+    pass
+
+
+class Embedding(BaseModel):
+    host: str
+    port: int
+    enable: bool
 
 
 class Config(BaseModel):
@@ -71,10 +77,10 @@ class Config(BaseModel):
     qdrant: Qdrant
     es: Es
     llm: LLM
+    embedding: Embedding
+    embedding_llm: Embedding_LLM
     db_meta: DBConfig  # 元数据库
     db_dw: DBConfig  # 业务数据库
-
-    # embedding: Embedding
     model_config = ConfigDict(from_attributes=True)
 
 
