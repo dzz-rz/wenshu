@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "aiofiles>=25.1.0",
+    "alembic>=1.20.1",
     "asyncmy>=0.2.18",
     "cryptography>=51.0.1",
     "elasticsearch[async]>=8,<9",

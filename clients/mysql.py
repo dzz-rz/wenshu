@@ -35,3 +35,4 @@ class MySQLClient:
 
 
 meta_mysql_client = MySQLClient(config.db_meta)
+dw_mysql_client = MySQLClient(config.db_dw)

@@ -1,10 +1,8 @@
 from pathlib import Path
 
-import aiofiles
-import aiohttp
 from dotenv import load_dotenv
 from omegaconf import OmegaConf
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, computed_field
 
 
 class File(BaseModel):
@@ -30,10 +28,16 @@ class Log(BaseModel):
 
 class DBConfig(BaseModel):
     host: str
-    port: str
+    port: int
     user: str
     password: str
     database: str
+
+    @computed_field
+    @property
+    def url(self) -> str:
+        return f"mysql+asyncmy://{self.user}:{self.password}@{self.host}:{self.port}/{self.database}?charset=utf8mb4"
+
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -63,11 +67,13 @@ class LLM(BaseModel):
 
 
 class Config(BaseModel):
-    log: Log
+    logging: Log
     qdrant: Qdrant
     es: Es
     llm: LLM
-    db_meta: DBConfig
+    db_meta: DBConfig  # 元数据库
+    db_dw: DBConfig  # 业务数据库
+
     # embedding: Embedding
     model_config = ConfigDict(from_attributes=True)
 

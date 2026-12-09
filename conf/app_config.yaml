@@ -10,7 +10,21 @@ logging:
     level: INFO
 
 
+db_meta:
+  host: ${oc.env:DB_HOST}
+  port: ${oc.env:DB_PORT}
+  user: ${oc.env:DB_USER}
+  password: ${oc.env:DB_PWD}
+  database: meta
+  
 
+db_dw:
+  host: ${oc.env:DB_HOST}
+  port: ${oc.env:DB_PORT}
+  user: ${oc.env:DB_USER}
+  password: ${oc.env:DB_PWD}
+  database: dw
+  
 qdrant:
   host: localhost
   port: 6333
