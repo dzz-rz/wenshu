@@ -37,11 +37,11 @@ embedding:
 
 es:
   host: localhost
-  port: 9201
+  port: 9200
   index_name: value_info
 
 llm:
-  model_name: qwen3-max
+  model_name: qwen3.7-flash
   api_key: ${oc.env:LLM_API_KEY}
   base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
 

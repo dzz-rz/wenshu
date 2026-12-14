@@ -6,7 +6,8 @@ from uuid import uuid4
 import uuid
 
 
-from dtos.meta import ColumnInfo, ColumnMetric, MetricInfo, TableInfo
+from dtos.meta import ColumnInfo, ColumnMetric, MetricInfo, TableInfo, ValueInfo
+from repo.es import EsRepo
 from repo.mysql import DBDWRepo, DBMetaRepo
 from repo.qdrant import ColumnQdrantRepo, MetricQdrantRepo
 from schema.meta_schema import MetaSchema
@@ -14,15 +15,18 @@ from clients.mysql import dw_mysql_client, meta_mysql_client
 from clients.embedding import embedding_client
 from dtos.qdrant import ColumnQdrantInfo, MetricQdrantInfo
 from clients.qdrant import qdrant_client
+from clients.es import es_client
+
+fp = open("conf/meta_config.json", "r", encoding="utf-8")
+meta_json = json.load(fp)
+# meta = MetaSchema.model_validate(meta_json) #pydanticV2版本才有的，我现在用的是1xxx
+meta_data = MetaSchema(**meta_json)
+fp.close()
 
 
 async def dw_to_meta():
     # 读json拿取对应的内容字段
-    fp = open("conf/meta_config.json", "r", encoding="utf-8")
-    meta_json = json.load(fp)
-    # meta = MetaSchema.model_validate(meta_json) #python2版本才有的，我现在用的是1xxx
-    meta_data = MetaSchema(**meta_json)
-    fp.close()
+
     # print(meta_data.tables)
     # 元数据的内容要拼接
     # 对数据库操作，开启事务
@@ -41,6 +45,7 @@ async def dw_to_meta():
             table_infos: list[TableInfo] = []
             column_infos: list[ColumnInfo] = []
             for table in meta_data.tables:
+                # 先生成table
                 table_info = TableInfo(
                     id=table.name,
                     name=table.name,
@@ -59,6 +64,7 @@ async def dw_to_meta():
                 )
                 for column in table.columns:
                     examples = list(set(column_examples[column.name]))
+                    # 按照table里面的columns的顺序生成对应的column_info
                     column_info = ColumnInfo(
                         id=f"{table_info.id}.{column.name}",
                         name=column.name,
@@ -140,12 +146,58 @@ async def metric_to_vector(metric_infos: list[MetricInfo]):
     await metric_repo.upsert(metric_list)
 
 
+# 把 sync为true的内容添加到es中
+async def sync_to_es(column_infos: list[ColumnInfo]):
+    es_repo = EsRepo(es_client.client)
+    await es_repo.clear_all()
+    await es_repo.ensure_index()
+
+    # 拿到sync为true的内容
+    es_value_lists: list[ValueInfo] = []
+    async with dw_mysql_client.session() as session:
+        dw_repo = DBDWRepo(session)
+        index: int = 0
+
+        for table in meta_data.tables:
+            for column in table.columns:
+                # column_id ：因为是按顺序生成的column_info，所以这里也可以按顺序获取到
+                column_info = column_infos[index]
+                if column.sync:  # sync是true的，就要拿到对应的value，组装成 ValueInfo
+                    values_dict: dict[str, list[str]] = (
+                        await dw_repo.get_column_examples(
+                            table_name=table.name,
+                            column_names=[column.name],
+                            limit=100000,
+                        )
+                    )
+                    values: list = values_dict[column.name]
+                    # es要的是 每一个id对应一个value
+                    the_value_infos = [
+                        ValueInfo(
+                            id=str(uuid4()), value=value, column_id=column_info.id
+                        )
+                        for value in values
+                    ]
+                    es_value_lists.extend(the_value_infos)
+                index += 1
+
+    await es_repo.upsert_documents(es_value_lists)
+
+
 if __name__ == "__main__":
     import asyncio
 
     async def main():
-        column_infos, metric_infos = await dw_to_meta()
-        await column_to_vector(column_infos)
-        await metric_to_vector(metric_infos)
+
+        try:
+            column_infos, metric_infos = await dw_to_meta()
+            await column_to_vector(column_infos)
+            await metric_to_vector(metric_infos)
+            await sync_to_es(column_infos)
+        finally:
+            await es_client.close()
+            await dw_mysql_client.close()
+            await meta_mysql_client.close()
+            await qdrant_client.close()
 
     asyncio.run(main())

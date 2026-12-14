@@ -79,7 +79,6 @@ class DBDWRepo:
         sql = f"select {','.join(column_names)} from {table_name} limit {limit} offset {offset}"
         result = await self.session.execute(text(sql))
         rows = result.fetchall()
-        print(rows)
         # 列名称：[列类型]
         column_examples: dict[str, list[Any]] = {}
         for index, column_name in enumerate(column_names):
@@ -93,7 +92,10 @@ if __name__ == "__main__":
     async def main():
         async with dw_mysql_client.session() as session:
             dw = DBDWRepo(session)
-            await dw.get_column_examples("table_customer", ["customer_name", "gender"])
+            result = await dw.get_column_examples(
+                "table_customer", ["customer_name", "gender"]
+            )
+            print(result)
 
     import asyncio
 

@@ -13,16 +13,16 @@ log_format = (
 )
 
 logger.remove()
-if config.log.console.enable:
-    logger.add(sink=sys.stdout, level=config.log.console.level, format=log_format)
-if config.log.file.enable:
-    path = Path(config.log.file.path)
+if config.logging.console.enable:
+    logger.add(sink=sys.stdout, level=config.logging.console.level, format=log_format)
+if config.logging.file.enable:
+    path = Path(config.logging.file.path)
     path.mkdir(parents=True, exist_ok=True)
     logger.add(
         sink=path / "app.log",
-        level=config.log.file.level,
+        level=config.logging.file.level,
         format=log_format,
-        rotation=config.log.file.rotation,
-        retention=config.log.file.retention,
+        rotation=config.logging.file.rotation,
+        retention=config.logging.file.retention,
         encoding="utf-8",
     )

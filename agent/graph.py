@@ -1,0 +1,87 @@
+from langchain.messages import HumanMessage
+from langgraph.graph import StateGraph, START, END
+
+
+from agent.schema import WSAgentContext, WSAgentState
+from agent.nodes.add_extra_context import add_extra_context
+from agent.nodes.correct_sql import correct_sql
+from agent.nodes.es_fultext_search import es_fultext_search
+from agent.nodes.execute_sql import execute_sql
+from agent.nodes.filter_columns import filter_columns
+from agent.nodes.filter_tables import filter_tables
+from agent.nodes.generate_sql import generate_sql
+from agent.nodes.keywords_injest import keywords_injest
+from agent.nodes.merge_infos import merge_infos
+from agent.nodes.qdrant_columns_search import qdrant_columns_search
+from agent.nodes.qdrant_metrics_search import qdrant_metrics_search
+from agent.nodes.query_intention import query_intentions
+from agent.nodes.validate_sql import validate_sql
+from repo.qdrant import ColumnQdrantRepo
+from clients.qdrant import qdrant_client
+
+
+async def graph_build():
+    graph_builder = StateGraph(state_schema=WSAgentState, context_schema=WSAgentContext)
+    graph_builder.add_node(query_intentions)
+    graph_builder.add_node(keywords_injest)
+    graph_builder.add_node(qdrant_columns_search)
+    graph_builder.add_node(qdrant_metrics_search)
+    graph_builder.add_node(es_fultext_search)
+    graph_builder.add_node(merge_infos)
+    graph_builder.add_node(filter_columns)
+    graph_builder.add_node(filter_tables)
+    graph_builder.add_node(add_extra_context)
+    graph_builder.add_node(generate_sql)
+    graph_builder.add_node(validate_sql)
+    graph_builder.add_node(correct_sql)
+    graph_builder.add_node(execute_sql)
+
+    graph_builder.add_edge(START, "query_intentions")
+    graph_builder.add_conditional_edges(
+        "query_intentions",
+        lambda state: "keywords_injest" if state.should_continue else END,
+    )
+    graph_builder.add_edge("keywords_injest", "qdrant_columns_search")
+    graph_builder.add_edge("keywords_injest", "qdrant_metrics_search")
+    graph_builder.add_edge("keywords_injest", "es_fultext_search")
+
+    graph_builder.add_edge("qdrant_columns_search", "merge_infos")
+    graph_builder.add_edge("qdrant_metrics_search", "merge_infos")
+    graph_builder.add_edge("es_fultext_search", "merge_infos")
+
+    graph_builder.add_edge("merge_infos", "filter_columns")
+    graph_builder.add_edge("merge_infos", "filter_tables")
+
+    graph_builder.add_edge("filter_columns", "add_extra_context")
+    graph_builder.add_edge("filter_tables", "add_extra_context")
+
+    graph_builder.add_edge("add_extra_context", "generate_sql")
+    graph_builder.add_edge("generate_sql", "validate_sql")
+
+    graph_builder.add_conditional_edges(
+        "validate_sql", lambda state: "correct_sql" if state.error else "execute_sql"
+    )
+    graph_builder.add_conditional_edges(
+        "correct_sql", lambda state: "correct_sql" if state.error else "execute_sql"
+    )
+    graph_builder.add_edge("execute_sql", END)
+
+    graph = graph_builder.compile()
+    return graph
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    async def main():
+        # query = HumanMessage(input("请输入你的问题："))
+        graph = await graph_build()
+        qdrant_column_repo = ColumnQdrantRepo(qdrant_client.client)
+        async for chunk in graph.astream(
+            WSAgentState(messages=[HumanMessage("北京的 GMV 是多少？")]),
+            context=WSAgentContext(qdrant_column_repo=qdrant_column_repo),
+            stream_mode="custom",
+        ):
+            print(chunk)
+
+    asyncio.run(main())

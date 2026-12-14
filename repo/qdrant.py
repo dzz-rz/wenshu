@@ -2,11 +2,13 @@
 # 向量搜索的 就是列信息和指标信息
 # 都是进行 向量库新增的
 from abc import ABC
-from typing import Sequence
+from typing import Sequence, cast
 
 from qdrant_client import AsyncQdrantClient
+from qdrant_client import models
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
+from dtos.meta import ColumnInfo, MetricInfo
 from dtos.qdrant import BaseQdrantInfo, ColumnQdrantInfo, MetricQdrantInfo
 
 
@@ -54,6 +56,22 @@ class BaseQdrantRepo(ABC):
                 collection_name=self.collection_name, points=points
             )
 
+    async def _search(self, embeddings: list[float], limit: int = 10):
+        """检索"""
+        results = (
+            await self.client.query_points(
+                collection_name=self.collection_name,
+                query=embeddings,
+                score_threshold=0.6,
+                limit=limit,
+            ),
+        )
+
+        if isinstance(results, tuple):
+            results = results[0]
+
+        return [result.payload for result in results.points]
+
 
 class ColumnQdrantRepo(BaseQdrantRepo):
     """列信息的向量"""
@@ -63,6 +81,11 @@ class ColumnQdrantRepo(BaseQdrantRepo):
     async def upsert(self, qdrant_points: Sequence[ColumnQdrantInfo]):
         await super().upsert(qdrant_points)
 
+    async def search(self, embeddings: list[float]) -> list[ColumnInfo]:
+        infos = await super()._search(embeddings)
+        # print(infos)
+        return [ColumnInfo.model_validate(info) for info in infos]
+
 
 class MetricQdrantRepo(BaseQdrantRepo):
     """指标信息的向量"""
@@ -71,3 +94,7 @@ class MetricQdrantRepo(BaseQdrantRepo):
 
     async def upsert(self, qdrant_points: Sequence[MetricQdrantInfo]):
         await super().upsert(qdrant_points)
+
+    async def search(self, embeddings: list[float]) -> list[MetricInfo]:
+        infos = await super()._search(embeddings)
+        return [MetricInfo.model_validate(info) for info in infos]
