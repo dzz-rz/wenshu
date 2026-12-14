@@ -16,8 +16,10 @@ from agent.nodes.qdrant_columns_search import qdrant_columns_search
 from agent.nodes.qdrant_metrics_search import qdrant_metrics_search
 from agent.nodes.query_intention import query_intentions
 from agent.nodes.validate_sql import validate_sql
-from repo.qdrant import ColumnQdrantRepo
+from repo.es import EsRepo
+from repo.qdrant import ColumnQdrantRepo, MetricQdrantRepo
 from clients.qdrant import qdrant_client
+from clients.es import es_client
 
 
 async def graph_build():
@@ -77,9 +79,15 @@ if __name__ == "__main__":
         # query = HumanMessage(input("请输入你的问题："))
         graph = await graph_build()
         qdrant_column_repo = ColumnQdrantRepo(qdrant_client.client)
+        qdrant_metric_repo = MetricQdrantRepo(qdrant_client.client)
+        es_repo = EsRepo(es_client.client)
         async for chunk in graph.astream(
             WSAgentState(messages=[HumanMessage("北京的 GMV 是多少？")]),
-            context=WSAgentContext(qdrant_column_repo=qdrant_column_repo),
+            context=WSAgentContext(
+                qdrant_column_repo=qdrant_column_repo,
+                qdrant_metric_repo=qdrant_metric_repo,
+                es_repo=es_repo,
+            ),
             stream_mode="custom",
         ):
             print(chunk)

@@ -2,7 +2,7 @@
 
 
 from elasticsearch import AsyncElasticsearch
-
+from core.log import logger
 
 from dtos.meta import ValueInfo
 
@@ -46,3 +46,14 @@ class EsRepo:
                 )
                 operations.append(info.model_dump())
             await self.client.bulk(operations=operations)
+
+    async def search(
+        self, keyword: str, limit: int = 5, min_score: float = 0.6
+    ) -> list[ValueInfo]:
+        res = await self.client.search(
+            index=self.index_name,
+            query={"match": {"value": keyword}},
+            size=limit,
+            min_score=min_score,
+        )
+        return [ValueInfo.model_validate(r["_source"]) for r in res["hits"]["hits"]]
