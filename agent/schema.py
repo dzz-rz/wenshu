@@ -28,6 +28,7 @@ class WSAgentState(BaseModel):
     qdrant_metric_recalled:召回指标
     es_value_recalled:召回es
     candidate_table_list:把上述召回的信息组装成 [{元数据表信息:表中的元数据列信息}]
+    table_infos:过滤后的信息
     """
 
     messages: Annotated[list[AnyMessage], add_messages]
@@ -37,6 +38,7 @@ class WSAgentState(BaseModel):
     qdrant_metric_recalled: list[MetricInfo] | None = None
     es_value_recalled: list[ValueInfo] | None = None
     candidate_table_list: list[WSAgentCandidateListTableState] | None = None
+    table_infos: list[WSAgentCandidateListTableState] | None = None
     # or_ 任意节点返回true就执行，and_ 全部返回才执行
     should_continue: Annotated[bool, operator.or_] = True
     error: Optional[str] = None
