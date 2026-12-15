@@ -115,3 +115,4 @@
 2026-12-15 22:27:34.466 | INFO     | agent.nodes.add_extra_context:add_extra_context:22 - 2026-12-15 22:27:34.466984
 2026-12-15 22:31:28.234 | INFO     | agent.nodes.add_extra_context:add_extra_context:28 - 2026-12-15 22:31:28.234159,12,2.6666666666666665
 2026-12-15 22:36:59.727 | INFO     | agent.nodes.add_extra_context:add_extra_context:29 - 2026-12-15 22:36:59.727738,12,4.666666666666666
+2026-12-15 22:59:45.364 | INFO     | agent.nodes.generate_sql:generate_sql:36 - SELECT SUM(table_order.order_amount) FROM table_order JOIN table_region ON table_order.region_id = table_region.region_id WHERE table_region.province = '北京市'

@@ -24,7 +24,6 @@ async def add_extra_context(state: WSAgentState, runtime: Runtime[WSAgentContext
         current_month = current_time.month
 
         # 获取当前月份所在的季度
-        # logger.info(((current_month - 1) / 3) + 1)
         current_quarter = ((current_month - 1) // 3) + 1
         # logger.info(f"{current_time},{current_month},{current_quanter}")
         date_info = {

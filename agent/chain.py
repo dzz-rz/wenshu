@@ -1,5 +1,5 @@
 from typing import Any, Type
-from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
 from pydantic import BaseModel
 from agent.prompts import read_prompt
 from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
@@ -28,13 +28,26 @@ async def ainvoke_output_schema_json(
 
 async def ainvoke_json(prompt_name: str, query: str, **kwargs: Any):
     """
-    不设置返回格式
-        prompt_name:提示词文件名
-        query: 消息
-        kwargs:其他模板参数
+
+    prompt_name:提示词文件名
+    query: 消息
+    kwargs:其他模板参数
     """
 
     prompt_text = await read_prompt(prompt_name)
     prompt_template = PromptTemplate.from_template(template=prompt_text)
     chain = prompt_template | llm | JsonOutputParser()
+    return await chain.ainvoke({"query": query, **kwargs})
+
+
+async def ainvoke_str(prompt_name: str, query: str, **kwargs: Any):
+    """
+    prompt_name:提示词文件名
+    query: 消息
+    kwargs:其他模板参数
+    """
+
+    prompt_text = await read_prompt(prompt_name)
+    prompt_template = PromptTemplate.from_template(template=prompt_text)
+    chain = prompt_template | llm | StrOutputParser()
     return await chain.ainvoke({"query": query, **kwargs})

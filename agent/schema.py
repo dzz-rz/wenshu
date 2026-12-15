@@ -1,5 +1,5 @@
 import operator
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 
 from langchain.messages import AnyMessage
 from langgraph.graph import add_messages
@@ -32,6 +32,7 @@ class WSAgentState(BaseModel):
     metric_infos:过滤后的指标信息
     db_info:额外信息：数据库
     date_info:额外信息：日期
+    sql_info:生成的sql语句
     """
 
     messages: Annotated[list[AnyMessage], add_messages]
@@ -45,8 +46,10 @@ class WSAgentState(BaseModel):
     table_infos: list[WSAgentCandidateListTableState] | None = None
     metric_infos: list[MetricInfo] | None = None
 
-    db_info: dict[str, str] = {}
-    date_info: dict[str, str] = {}
+    db_info: dict[str, Any] = {}
+    date_info: dict[str, Any] = {}
+
+    sql_info: str | None = None
     # or_ 任意节点返回true就执行，and_ 全部返回才执行
     should_continue: Annotated[bool, operator.or_] = True
     error: Optional[str] = None
