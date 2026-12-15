@@ -8,7 +8,7 @@ from clients.embedding import embedding_client as ec
 from dtos.meta import ValueInfo
 from dtos.meta import ColumnInfo, MetricInfo
 from repo.es import EsRepo
-from repo.mysql import DBMetaRepo
+from repo.mysql import DBDWRepo, DBMetaRepo
 from repo.qdrant import ColumnQdrantRepo, MetricQdrantRepo
 
 
@@ -28,7 +28,10 @@ class WSAgentState(BaseModel):
     qdrant_metric_recalled:召回指标
     es_value_recalled:召回es
     candidate_table_list:把上述召回的信息组装成 [{元数据表信息:表中的元数据列信息}]
-    table_infos:过滤后的信息
+    table_infos:过滤后的表信息
+    metric_infos:过滤后的指标信息
+    db_info:额外信息：数据库
+    date_info:额外信息：日期
     """
 
     messages: Annotated[list[AnyMessage], add_messages]
@@ -38,7 +41,12 @@ class WSAgentState(BaseModel):
     qdrant_metric_recalled: list[MetricInfo] | None = None
     es_value_recalled: list[ValueInfo] | None = None
     candidate_table_list: list[WSAgentCandidateListTableState] | None = None
+
     table_infos: list[WSAgentCandidateListTableState] | None = None
+    metric_infos: list[MetricInfo] | None = None
+
+    db_info: dict[str, str] = {}
+    date_info: dict[str, str] = {}
     # or_ 任意节点返回true就执行，and_ 全部返回才执行
     should_continue: Annotated[bool, operator.or_] = True
     error: Optional[str] = None
@@ -49,6 +57,7 @@ class WSAgentContext(BaseModel):
     qdrant_metric_repo: MetricQdrantRepo
     es_repo: EsRepo
     meta_repo: DBMetaRepo
+    dw_repo: DBDWRepo
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 

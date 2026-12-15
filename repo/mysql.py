@@ -117,6 +117,20 @@ class DBDWRepo:
 
         return column_examples
 
+    async def get_db_info(self):
+        """获取业务数据库的额外信息"""
+        # 1. 版本号
+        version = await self.session.execute(text("select version()"))
+        # 2. 编码方式
+        charset = await self.session.scalar(
+            text(
+                "SELECT DEFAULT_CHARACTER_SET_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = DATABASE()"
+            )
+        )
+        # 3. 用的是 mysql还是postgresql等的数据库名称
+        dialect = self.session.get_bind().dialect.name
+        return {"version": version, "charset": charset, "dialect": dialect}
+
 
 if __name__ == "__main__":
 

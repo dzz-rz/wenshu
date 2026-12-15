@@ -112,3 +112,6 @@
 2026-12-15 21:55:36.882 | INFO     | agent.nodes.filter_metrics:filter_metrics:27 - ['GMV']
 2026-12-15 21:55:36.883 | INFO     | agent.nodes.filter_metrics:filter_metrics:32 - 过滤之后：
 2026-12-15 21:55:36.883 | INFO     | agent.nodes.filter_metrics:filter_metrics:33 - ['GMV']
+2026-12-15 22:27:34.466 | INFO     | agent.nodes.add_extra_context:add_extra_context:22 - 2026-12-15 22:27:34.466984
+2026-12-15 22:31:28.234 | INFO     | agent.nodes.add_extra_context:add_extra_context:28 - 2026-12-15 22:31:28.234159,12,2.6666666666666665
+2026-12-15 22:36:59.727 | INFO     | agent.nodes.add_extra_context:add_extra_context:29 - 2026-12-15 22:36:59.727738,12,4.666666666666666

@@ -17,8 +17,8 @@ async def filter_metrics(state: WSAgentState, runtime: Runtime[WSAgentContext]):
     try:
         query = cast(str, state.messages[-1].content)
         metric_infos: list[MetricInfo] = state.qdrant_metric_recalled or []
-        logger.info(f"过滤之前：")
-        logger.info([metric_info.name for metric_info in metric_infos])
+        # logger.info(f"过滤之前：")
+        # logger.info([metric_info.name for metric_info in metric_infos])
         res_llm = await ainvoke_json(
             "filter_correct_metric",
             query,
@@ -29,8 +29,8 @@ async def filter_metrics(state: WSAgentState, runtime: Runtime[WSAgentContext]):
             if metric_info.name not in res_llm:
                 metric_infos.remove(metric_info)
 
-        logger.info(f"过滤之后：")
-        logger.info([metric_info.name for metric_info in metric_infos])
+        # logger.info(f"过滤之后：")
+        # logger.info([metric_info.name for metric_info in metric_infos])
         # 拿大模型返回的指标信息 和 state里面的指标信息进行比对
 
         writer(StepSchema(node="filter_metrics", status="success"))
