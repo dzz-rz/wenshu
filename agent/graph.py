@@ -63,11 +63,12 @@ async def graph_build():
     graph_builder.add_edge("generate_sql", "validate_sql")
 
     graph_builder.add_conditional_edges(
-        "validate_sql", lambda state: "correct_sql" if state.error else "execute_sql"
+        "validate_sql",
+        lambda state: "correct_sql" if state.error else "execute_sql",
     )
-    graph_builder.add_conditional_edges(
-        "correct_sql", lambda state: "correct_sql" if state.error else "execute_sql"
-    )
+    # 矫正完毕后 重新再校验
+    graph_builder.add_edge("correct_sql", "validate_sql")
+
     graph_builder.add_edge("execute_sql", END)
 
     graph = graph_builder.compile()

@@ -131,6 +131,10 @@ class DBDWRepo:
         dialect = self.session.get_bind().dialect.name
         return {"version": version, "charset": charset, "dialect": dialect}
 
+    async def validate_sql(self, sql: str):
+        """校验sql"""
+        await self.session.execute(text(f"explain {sql}"))
+
 
 if __name__ == "__main__":
 
