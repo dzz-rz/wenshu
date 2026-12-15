@@ -6,7 +6,7 @@ from langgraph.runtime import Runtime
 from core.log import logger
 
 
-async def filter_columns(state: WSAgentState, runtime: Runtime[WSAgentContext]):
+async def filter_tables(state: WSAgentState, runtime: Runtime[WSAgentContext]):
     """把合并后的信息通过大模型进行过滤出满足条件的列信息的节点"""
     writer = runtime.stream_writer
     writer(StepSchema(node="filter_columns", status="running"))
