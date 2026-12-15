@@ -20,7 +20,6 @@ async def qdrant_metrics_search(state: WSAgentState, runtime: Runtime[WSAgentCon
         # 1.大模型提取关键字
         res_keywords = await ainvoke_json("search_qdrant_metric", query=query)
 
-        # logger.info(f"关键字：{res_keywords}")
         keywords = list(set(res_keywords + (keywords or [])))
         recalled_metric_mapping: dict[str, Any] = {}
         # 2.向量化去qdrant搜索metric

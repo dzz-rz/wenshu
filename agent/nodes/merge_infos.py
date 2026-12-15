@@ -25,7 +25,7 @@ async def merge_infos(state: WSAgentState, runtime: Runtime[WSAgentContext]):
     es_value_recalled: list[ValueInfo] = state.es_value_recalled or []
     meta_repo = runtime.context.meta_repo
     # logger.info(f"列信息{qdrant_column_recalled}")
-    logger.info(f"指标信息{qdrant_metric_recalled}")
+    # logger.info(f"指标信息{qdrant_metric_recalled}")
     # logger.info(f"es值信息{es_value_recalled}")
 
     try:
@@ -101,7 +101,11 @@ async def merge_infos(state: WSAgentState, runtime: Runtime[WSAgentContext]):
                         columns=column_infos,
                     )
                 )
-
+        # logger.info(f"总{final_list}")
+        # logger.info(
+        #     [{info.id: [column.name for column in info.columns]} for info in final_list]
+        # )
+        # logger.info(f"指标信息{qdrant_metric_recalled}")
         writer(StepSchema(node="merge_infos", status="success"))
         return {"should_continue": True, "candidate_table_list": final_list}
     # 表数据

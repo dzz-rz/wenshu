@@ -8,7 +8,7 @@ from agent.nodes.correct_sql import correct_sql
 from agent.nodes.es_fultext_search import es_fultext_search
 from agent.nodes.execute_sql import execute_sql
 from agent.nodes.filter_columns import filter_columns
-from agent.nodes.filter_tables import filter_tables
+from agent.nodes.filter_metrics import filter_metrics
 from agent.nodes.generate_sql import generate_sql
 from agent.nodes.keywords_injest import keywords_injest
 from agent.nodes.merge_infos import merge_infos
@@ -33,7 +33,7 @@ async def graph_build():
     graph_builder.add_node(es_fultext_search)
     graph_builder.add_node(merge_infos)
     graph_builder.add_node(filter_columns)
-    graph_builder.add_node(filter_tables)
+    graph_builder.add_node(filter_metrics)
     graph_builder.add_node(add_extra_context)
     graph_builder.add_node(generate_sql)
     graph_builder.add_node(validate_sql)
@@ -54,10 +54,10 @@ async def graph_build():
     graph_builder.add_edge("es_fultext_search", "merge_infos")
 
     graph_builder.add_edge("merge_infos", "filter_columns")
-    graph_builder.add_edge("merge_infos", "filter_tables")
+    graph_builder.add_edge("merge_infos", "filter_metrics")
 
     graph_builder.add_edge("filter_columns", "add_extra_context")
-    graph_builder.add_edge("filter_tables", "add_extra_context")
+    graph_builder.add_edge("filter_metrics", "add_extra_context")
 
     graph_builder.add_edge("add_extra_context", "generate_sql")
     graph_builder.add_edge("generate_sql", "validate_sql")
@@ -95,6 +95,7 @@ if __name__ == "__main__":
                         meta_repo=meta_repo,
                     ),
                     stream_mode="custom",
+                    config={"recursion_limit": 20},
                 ):
                     print(chunk)
         finally:
