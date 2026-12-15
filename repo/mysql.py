@@ -1,7 +1,8 @@
 # 要把业务数据库的描述存到元数据库中，在这里操作
+
 from typing import Any
 
-from sqlalchemy import delete, text
+from sqlalchemy import and_, delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 from dtos.meta import ColumnInfo, MetricInfo, TableInfo, ColumnMetric
 from models.meta import (
@@ -58,6 +59,36 @@ class DBMetaRepo:
                 for metric_column in metric_columns
             ]
         )
+
+    async def get_table_info_by_id(self, table_id: str) -> TableInfo | None:
+        """通过table的id获取元数据库中对应的表信息"""
+        stmt = select(TableInfoMySQL).where(TableInfoMySQL.id == table_id)
+        table_info_mysql = await self.session.scalar(stmt)
+        if table_info_mysql:
+            return TableInfo.model_validate(table_info_mysql)
+        return None
+
+    async def get_table_pfks_by_id(self, table_id: str) -> list[ColumnInfo]:
+        """通过table的id获取满足表的列的对应的主外键都是什么"""
+        stmt = select(ColumnInfoMySQL).where(
+            and_(
+                ColumnInfoMySQL.table_id == table_id,
+                ColumnInfoMySQL.role.in_(["primary_key", "foreign_key"]),
+            )
+        )
+        column_info_mysqls = await self.session.scalars(stmt)
+        return [
+            ColumnInfo.model_validate(column_info_mysql)
+            for column_info_mysql in column_info_mysqls
+        ]
+
+    async def get_column_info_by_id(self, column_id: str) -> ColumnInfo | None:
+        """通过column_id 获取对应的column信息"""
+        stmt = select(ColumnInfoMySQL).where(ColumnInfoMySQL.id == column_id)
+        column_info_mysql = await self.session.scalar(stmt)
+        if column_info_mysql:
+            return ColumnInfo.model_validate(column_info_mysql)
+        return None
 
 
 class DBDWRepo:

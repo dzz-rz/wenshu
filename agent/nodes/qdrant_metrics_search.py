@@ -22,14 +22,13 @@ async def qdrant_metrics_search(state: WSAgentState, runtime: Runtime[WSAgentCon
 
         # logger.info(f"关键字：{res_keywords}")
         keywords = list(set(res_keywords + (keywords or [])))
-
+        recalled_metric_mapping: dict[str, Any] = {}
         # 2.向量化去qdrant搜索metric
         for keyword in keywords:
             embeddings = await embedding_client.client.aembed_query(keyword)
 
             res = await qdrant_metric_repo.search(embeddings)
-            # print(res)
-            recalled_metric_mapping: dict[str, Any] = {}
+
             for r in res:
                 if r.id not in recalled_metric_mapping:
                     recalled_metric_mapping[r.id] = r

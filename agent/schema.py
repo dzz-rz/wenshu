@@ -1,13 +1,25 @@
+import operator
 from typing import Annotated, Literal, Optional
 
 from langchain.messages import AnyMessage
 from langgraph.graph import add_messages
 from pydantic import BaseModel, ConfigDict
 from clients.embedding import embedding_client as ec
-from dtos.es import ValueInfo
+from dtos.meta import ValueInfo
 from dtos.meta import ColumnInfo, MetricInfo
 from repo.es import EsRepo
+from repo.mysql import DBMetaRepo
 from repo.qdrant import ColumnQdrantRepo, MetricQdrantRepo
+
+
+class WSAgentCandidateListTableState(BaseModel):
+    """候选表信息"""
+
+    id: str
+    name: str
+    role: Literal["dim", "fact"]
+    description: str
+    columns: list[ColumnInfo]
 
 
 class WSAgentState(BaseModel):
@@ -15,6 +27,7 @@ class WSAgentState(BaseModel):
     qdrant_column_recalled:召回列表
     qdrant_metric_recalled:召回指标
     es_value_recalled:召回es
+    candidate_table_list:把上述召回的信息组装成 [{元数据表信息:表中的元数据列信息}]
     """
 
     messages: Annotated[list[AnyMessage], add_messages]
@@ -23,7 +36,9 @@ class WSAgentState(BaseModel):
     qdrant_column_recalled: list[ColumnInfo] | None = None
     qdrant_metric_recalled: list[MetricInfo] | None = None
     es_value_recalled: list[ValueInfo] | None = None
-    should_continue: bool = True
+    candidate_table_list: list[WSAgentCandidateListTableState] | None = None
+    # or_ 任意节点返回true就执行，and_ 全部返回才执行
+    should_continue: Annotated[bool, operator.or_] = True
     error: Optional[str] = None
 
 
@@ -31,6 +46,7 @@ class WSAgentContext(BaseModel):
     qdrant_column_repo: ColumnQdrantRepo
     qdrant_metric_repo: MetricQdrantRepo
     es_repo: EsRepo
+    meta_repo: DBMetaRepo
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
 

@@ -4,7 +4,7 @@ from agent.chain import ainvoke_json
 from agent.schema import StepSchema, WSAgentContext, WSAgentState
 from langgraph.runtime import Runtime
 from core.log import logger
-from dtos.es import ValueInfo
+from dtos.meta import ValueInfo
 
 
 async def es_fultext_search(state: WSAgentState, runtime: Runtime[WSAgentContext]):
@@ -29,7 +29,7 @@ async def es_fultext_search(state: WSAgentState, runtime: Runtime[WSAgentContext
                 if r.id not in recalled_es_mapping:
                     recalled_es_mapping[r.id] = r
         es_value_recalled: list[ValueInfo] = list(recalled_es_mapping.values())
-        # logger.info(es_value_recalled)
+        # logger.info(f"es检索{es_value_recalled}")
 
         writer(StepSchema(node="es_fultext_search", status="success"))
         return {

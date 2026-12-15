@@ -17,9 +17,11 @@ from agent.nodes.qdrant_metrics_search import qdrant_metrics_search
 from agent.nodes.query_intention import query_intentions
 from agent.nodes.validate_sql import validate_sql
 from repo.es import EsRepo
+from repo.mysql import DBMetaRepo
 from repo.qdrant import ColumnQdrantRepo, MetricQdrantRepo
 from clients.qdrant import qdrant_client
 from clients.es import es_client
+from clients.mysql import meta_mysql_client
 
 
 async def graph_build():
@@ -77,19 +79,27 @@ if __name__ == "__main__":
 
     async def main():
         # query = HumanMessage(input("请输入你的问题："))
-        graph = await graph_build()
-        qdrant_column_repo = ColumnQdrantRepo(qdrant_client.client)
-        qdrant_metric_repo = MetricQdrantRepo(qdrant_client.client)
-        es_repo = EsRepo(es_client.client)
-        async for chunk in graph.astream(
-            WSAgentState(messages=[HumanMessage("北京的 GMV 是多少？")]),
-            context=WSAgentContext(
-                qdrant_column_repo=qdrant_column_repo,
-                qdrant_metric_repo=qdrant_metric_repo,
-                es_repo=es_repo,
-            ),
-            stream_mode="custom",
-        ):
-            print(chunk)
+        try:
+            graph = await graph_build()
+            qdrant_column_repo = ColumnQdrantRepo(qdrant_client.client)
+            qdrant_metric_repo = MetricQdrantRepo(qdrant_client.client)
+            es_repo = EsRepo(es_client.client)
+            async with meta_mysql_client.session() as meta_session:
+                meta_repo = DBMetaRepo(meta_session)
+                async for chunk in graph.astream(
+                    WSAgentState(messages=[HumanMessage("北京的 GMV 是多少？")]),
+                    context=WSAgentContext(
+                        qdrant_column_repo=qdrant_column_repo,
+                        qdrant_metric_repo=qdrant_metric_repo,
+                        es_repo=es_repo,
+                        meta_repo=meta_repo,
+                    ),
+                    stream_mode="custom",
+                ):
+                    print(chunk)
+        finally:
+            await qdrant_client.close()
+            await es_client.close()
+            await meta_mysql_client.close()
 
     asyncio.run(main())
