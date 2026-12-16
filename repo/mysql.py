@@ -12,6 +12,7 @@ from models.meta import (
     TableInfoMySQL,
 )
 from clients.mysql import dw_mysql_client
+from core.log import logger
 
 
 class DBMetaRepo:
@@ -134,6 +135,13 @@ class DBDWRepo:
     async def validate_sql(self, sql: str):
         """校验sql"""
         await self.session.execute(text(f"explain {sql}"))
+
+    async def execute_sql(self, sql: str):
+        """执行sql语句"""
+        res = await self.session.execute(text(sql))
+        # logger.info(res.fetchall())
+        rows = res.mappings().fetchall()
+        return [dict(r) for r in rows]
 
 
 if __name__ == "__main__":

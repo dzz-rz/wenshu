@@ -92,7 +92,13 @@ if __name__ == "__main__":
                 meta_repo = DBMetaRepo(meta_session)
                 dw_repo = DBDWRepo(dw_session)
                 async for chunk in graph.astream(
-                    WSAgentState(messages=[HumanMessage("北京的 GMV 是多少？")]),
+                    WSAgentState(
+                        messages=[
+                            HumanMessage(
+                                "帮我统计一下华东地区上个季度销售额排名前三的产品"
+                            )
+                        ]
+                    ),
                     context=WSAgentContext(
                         qdrant_column_repo=qdrant_column_repo,
                         qdrant_metric_repo=qdrant_metric_repo,

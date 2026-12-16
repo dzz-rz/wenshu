@@ -33,6 +33,8 @@ class WSAgentState(BaseModel):
     db_info:额外信息：数据库
     date_info:额外信息：日期
     sql_info:生成的sql语句
+    sql_result:运行sql语句后的结果
+
     """
 
     messages: Annotated[list[AnyMessage], add_messages]
@@ -50,6 +52,9 @@ class WSAgentState(BaseModel):
     date_info: dict[str, Any] = {}
 
     sql_info: str | None = None
+
+    sql_result: str | None = None
+
     # or_ 任意节点返回true就执行，and_ 全部返回才执行
     should_continue: Annotated[bool, operator.or_] = True
     error: Optional[str] = None
@@ -65,8 +70,13 @@ class WSAgentContext(BaseModel):
 
 
 class StepSchema(BaseModel):
-    """每个节点每次输出的内容"""
+    """每个节点每次输出的内容
+    flush:是否可以拿结果了
+    data:获取的最终结果
+    """
 
     node: str
     status: Literal["success", "failed", "running"]
     error: Optional[str] = None
+    flush: bool = False
+    data: list[dict[str, Any]] | None = None

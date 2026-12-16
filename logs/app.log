@@ -122,3 +122,22 @@
 2026-12-15 23:38:19.636 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
 2026-12-15 23:41:24.180 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
 2026-12-15 23:41:41.961 | INFO     | agent.nodes.correct_sql:correct_sql:41 - SELECT SUM(table_order.order_amount) AS gmv FROM table_order JOIN table_region ON table_order.region_id = table_region.region_id WHERE table_region.province = '北京市'
+2026-12-16 00:02:12.075 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 00:02:12.079 | INFO     | agent.nodes.execute_sql:execute_sql:16 - <sqlalchemy.engine.cursor.CursorResult object at 0x0000014EC0192970>
+2026-12-16 00:05:09.434 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 00:05:09.440 | INFO     | agent.nodes.execute_sql:execute_sql:16 - [(41099.5,)]
+2026-12-16 12:44:55.854 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 12:44:55.857 | INFO     | agent.nodes.execute_sql:execute_sql:16 - [(41099.5,)]
+2026-12-16 12:48:05.469 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 12:48:05.472 | INFO     | agent.nodes.execute_sql:execute_sql:16 - [41099.5]
+2026-12-16 13:45:52.429 | INFO     | api.agent_router:get_sql_res:50 - 帮我统计一下华东地区上个季度销售额排名前三的产品
+2026-12-16 13:46:32.340 | INFO     | api.agent_router:get_sql_res:51 - 帮我统计一下华东地区上个季度销售额排名前三的产品
+2026-12-16 13:47:08.172 | INFO     | api.agent_router:get_sql_res:51 - 帮我统计一下华东地区上个季度销售额排名前三的产品
+2026-12-16 13:49:00.441 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 13:49:00.445 | INFO     | agent.nodes.execute_sql:execute_sql:16 - []
+2026-12-16 13:51:26.079 | INFO     | api.agent_router:get_sql_res:51 - 帮我统计一下华东地区上个季度销售额排名前三的产品
+2026-12-16 13:53:07.703 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 13:53:07.707 | INFO     | agent.nodes.execute_sql:execute_sql:16 - []
+2026-12-16 13:56:51.542 | INFO     | agent.nodes.validate_sql:validate_sql:17 - sql校验成功
+2026-12-16 13:56:51.545 | INFO     | repo.mysql:execute_sql:142 - []
+2026-12-16 13:56:51.545 | INFO     | agent.nodes.execute_sql:execute_sql:16 - []
