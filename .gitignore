@@ -1,15 +1,31 @@
-# Python-generated files
+# Python
 __pycache__/
-*.py[oc]
-build/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node
+node_modules/
 dist/
-wheels/
-*.egg-info
+dist-ssr/
+*.local
 
-# Virtual environments
-.venv
+# 环境变量与密钥（只提交示例文件）
 .env
+.env.*
+!.env.example
+backend/docker/.env
 
-# 运行日志（可能包含生成的 SQL，禁止入库）
+# 日志（可能包含生成的 SQL，禁止入库）
 logs/
 *.log
+
+# 本地工具配置
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+
+# 本地模型权重（文件过大，不入库；保留配置与分词器）
+**/bge-large-zh-v1.5/pytorch_model.bin
+**/bge-large-zh-v1.5/.cache/

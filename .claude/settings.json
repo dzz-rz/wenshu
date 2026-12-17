@@ -1,0 +1,29 @@
+{
+  "enabledPlugins": {
+    "asana@skills-dir": true,
+    "claude-code-setup@skills-dir": true,
+    "claude-md-management@skills-dir": true,
+    "code-review@skills-dir": true,
+    "code-simplifier@skills-dir": true,
+    "commit-commands@skills-dir": true,
+    "context7@skills-dir": true,
+    "feature-dev@skills-dir": true,
+    "firebase@skills-dir": true,
+    "frontend-design@skills-dir": true,
+    "github@skills-dir": true,
+    "gitlab@skills-dir": true,
+    "hookify@skills-dir": true,
+    "laravel-boost@skills-dir": true,
+    "linear@skills-dir": true,
+    "mcp-server-dev@skills-dir": true,
+    "playwright@skills-dir": true,
+    "plugin-dev@skills-dir": true,
+    "pr-review-toolkit@skills-dir": true,
+    "pyright-lsp@claude-plugins-official": false,
+    "pyright-lsp-local@skills-dir": true,
+    "security-guidance@skills-dir": true,
+    "serena@skills-dir": true,
+    "skill-creator@skills-dir": true,
+    "terraform@skills-dir": true
+  }
+}

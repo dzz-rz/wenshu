@@ -1,0 +1,59 @@
+/* 设计变量：克制的数据分析工作台，浅色底 + 单一靛蓝强调色 */
+:root {
+  /* 颜色 */
+  --color-bg: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f3f8;
+  --color-border: #e4e7ef;
+  --color-border-strong: #ccd2de;
+  --color-text: #1f2733;
+  --color-text-secondary: #566172;
+  --color-text-muted: #8a93a3;
+  --color-accent: #3b5bdb;
+  --color-accent-strong: #2f4bc0;
+  --color-accent-weak: #edf1ff;
+  --color-success: #2f9e6f;
+  --color-success-weak: #e8f6f0;
+  --color-danger: #d64545;
+  --color-danger-weak: #fdeeee;
+  --color-warning: #a86a12;
+  --color-warning-weak: #fdf4e3;
+
+  /* 字体 */
+  --font-sans: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', Consolas, 'SFMono-Regular',
+    'Microsoft YaHei', monospace;
+
+  /* 尺寸 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --content-max: 980px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* 阴影 */
+  --shadow-card: 0 1px 2px rgba(23, 32, 51, 0.04),
+    0 12px 32px -18px rgba(23, 32, 51, 0.28);
+  --shadow-float: 0 10px 30px -12px rgba(23, 32, 51, 0.3);
+
+  /* Element Plus 主题对齐 */
+  --el-color-primary: var(--color-accent);
+  --el-color-primary-dark-2: var(--color-accent-strong);
+  --el-color-primary-light-3: #6c85e5;
+  --el-color-primary-light-5: #9aabee;
+  --el-color-primary-light-7: #c3cdf5;
+  --el-color-primary-light-8: #d5dcf8;
+  --el-color-primary-light-9: #e9edfb;
+  --el-color-success: var(--color-success);
+  --el-color-danger: var(--color-danger);
+  --el-color-warning: var(--color-warning);
+  --el-border-radius-base: var(--radius-sm);
+  --el-font-family: var(--font-sans);
+}
